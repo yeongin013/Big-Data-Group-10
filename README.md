@@ -58,6 +58,7 @@ python -m tests.test_textbook && python -m tests.test_pcy_hash && python -m test
 python -m tests.test_answer_check && python -m tests.test_api && python -m tests.test_agent_tools   # agent, API and answer check, offline
 python -m tests.test_role2_integration && python -m tests.test_mining_job
 python -m tests.test_mining_selection && python -m tests.test_jobs   # H4 selection and job server, offline
+python -m tests.test_slide_numbers   # every number in results/slide_numbers.csv equals its source cell
 ```
 
 | ID | Output in `results/` |

@@ -123,6 +123,12 @@ Solar가 설정을 골라 작업 한 건을 끝까지 완료한다 (화면에서
 
 ## 기록
 
+### 2026-11-29: 정리
+
+- 이슈 #3(작업 API 연결)과 #4(코드 통합)를 닫았다. #5에는 11/28 실험 결과와 판정을 적었고, 유찬의 점검이 끝나면 닫는다. #7에는 "이제 `main`에서 브랜치를 만들어 작업한다"는 안내를 달았다.
+- `main`에 전부 들어간 원격 브랜치 `h4-integration`과 `codex/pcy-pass-timing`을 지웠다. 로컬 worktree 세 개와 그 브랜치도 지웠다. `goeun-solar-selection`과 개인 브랜치는 그대로 뒀다.
+- 팀 문서(Google Docs)의 13주차 리포트를 11/28 실험 결과까지 채웠다.
+
 ### 2026-11-28: 비교 실험
 
 - **비교 실험을 돌렸다.** `python scripts/run_selection_compare.py`를 기준 PC의 `main` 4111d71에서 실행했다 (`solar-pro4`, Python 3.14.0, 커밋하지 않은 변경 없음). 계획일은 11/27이었다. 조건 4개 × 방식 3개 × 5회 = 60건과 고정 설정 35건, 모두 95행이 `results/selection_compare.csv`에 있다.

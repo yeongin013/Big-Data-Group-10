@@ -1,6 +1,9 @@
 # Local notes
 주제선정.md
 
+# Word files (weekly report exports)
+*.docx
+
 # Data (not redistributed)
 data
 

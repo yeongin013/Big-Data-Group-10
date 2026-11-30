@@ -100,12 +100,14 @@ B0.25의 추정치는 I0가 Apriori 8,229,624 B, `pcy_small` 21,344,227 B, `pcy_
 | `run_failed` | 전체 집계 프로세스가 실패했다 | `reselection` |
 
 - `failures`에는 한 행에서 생긴 값을 모두 적는다(예: `invalid_call,run_failed`).
-- `solar_error`, `solar_unreachable`, `deadline`은 평소에는 나오지 않으므로 따로 흉내 내어
-  돌린다(`MiningSelector`의 `chat`에 실패하는 함수를 넣거나 잘못된 키, 짧은 `deadline`을
-  쓴다). 그 행에는 조건에 `injected`를 적어 구분한다.
-- 11/25 기준으로 `scripts/run_selection_compare.py`는 흉내 실패 행을 만들지 않는다. 서버는
-  `deadline`을 저장만 하고 적용하지 않아서 `deadline` 값은 나오지 않는다. 이 둘을 실험에서
-  뺄지는 팀이 정한다.
+- `solar_error`, `solar_unreachable`, `deadline`은 평소에는 나오지 않는다. 처음 계획은 이
+  셋을 따로 흉내 내어 돌리고 그 행의 조건에 `injected`를 적는 것이었다. **이 행들은 실험에서
+  뺐다** (11/30, 최영인 결정). `scripts/run_selection_compare.py`는 흉내 실패 행을 만들지
+  않고, 11/28 실험에도 없다.
+- `deadline` 값은 나오지 않는다. 서버가 작업의 `deadline`을 저장만 하고 적용하지 않는다.
+- 뺀 이유: 판정 기준 두 조건은 실패 행과 관계가 없다. Solar를 쓸 수 없을 때 규칙 기반으로
+  넘어가는 동작과, 집계가 실패한 뒤 다시 고르는 동작은 `tests/test_jobs.py`가 Solar 없이
+  확인한다. 실패했을 때의 시간은 재지 않았다.
 
 ## 5. 결과 (11/28 실험)
 
@@ -130,6 +132,10 @@ B0.25의 추정치는 I0가 Apriori 8,229,624 B, `pcy_small` 21,344,227 B, `pcy_
 
 이 조건 구성에서는 `rules`가 고르는 설정이 항상 가장 빠른 설정이다. 그래서 조건 2는 실험
 전에 이미 "아니오" 쪽이었다(`reviews/h4_progress.md` 11/25 기록).
+
+점검은 끝났다. 유찬이 11/29에 CSV 95행을 이 절의 표, 보고서 부록과 대조했고 모두 일치했다
+(이슈 #5). `rules`가 가장 빠른 설정을 고르지 않는 조건은 더하지 않는다(11/30). 그래서 이
+절의 값이 H4의 최종 값이다.
 
 ### B0 (I0, 지지도 1%, 예산 64 MiB)
 

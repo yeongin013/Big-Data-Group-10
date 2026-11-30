@@ -126,4 +126,5 @@ The project plan is in [`plan/plan_v0.6.md`](plan/plan_v0.6.md) (Korean). The ev
 - A performance comparison of A-Priori and PCY (memory and time)
 - A validated rule set with its out-of-period results
 - A Solar-based agent that answers questions about the rules
+- An extension (H4, outside the frozen plan): a job server in which Solar chooses the mining setting (A-Priori, or PCY with one of two bucket counts), and a comparison of three selection strategies. Result (11/28, reference machine, [`results/selection_compare.csv`](results/selection_compare.csv)): the frequent pairs are the same as in the fixed runs in all 60 jobs, and the rule baseline has the shortest total time in all four conditions, so the answer to H4 is "no"
 - A final report and presentation that cover the rubric items: question and scope, method and justification, what the method discards, reproducibility, and delivery

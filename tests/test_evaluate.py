@@ -164,6 +164,21 @@ def test_h3_table():
     sheet = pd.DataFrame(h3_grade_sheet.rows(runs))  # empty sheet: same answers as the grades, ping skipped
     assert list(sheet.columns) == ev.H3_GRADE_COLUMNS and len(sheet) == len(g)
     assert set(zip(sheet.method, sheet.run, sheet.question_id)) == set(zip(g.method, g.run, g.question_id))
+    from scripts import h3_grade_view  # grading view: same rows in the same order, with the expected rules
+    rule = dict.fromkeys(["antecedent", "antecedent_name", "consequent", "consequent_name", "count", "lift"], "x")
+    tools = {"t": lambda product: {"n_rules": 1, "rules": [{**rule, "rule_id": "Y001", "support": 0.02,
+                                                            "confidence": 0.6}]} if product == "a" else
+             {"n_rules": 0, "rules": []}}
+    key = {"Q1": [{"id": "Q1", "kind": "answer", "tool": "t", "args": '{"product": "a"}'}],
+           "Q2": [{"id": "Q2", "kind": "trap", "tool": "t", "args": '{"product": "none"}'}]}
+    view = h3_grade_view.rows(runs, {"Q1": "what?"}, key, tools, {("tool", "1", "Q1"): {"verdict": "ok"}})
+    assert [(r["method"], r["run"], r["question_id"]) for r in view] == list(zip(sheet.method, sheet.run, sheet.question_id))
+    first = next(r for r in view if (r["method"], r["run"], r["question_id"]) == ("tool", 1, "Q1"))
+    assert first["question"] == "what?" and first["check_verdict"] == "ok" and first["kind"] == "answer"
+    assert "Y001" in first["expected"] and "confidence 0.6" in first["expected"]
+    trap = next(r for r in view if r["question_id"] == "Q2")
+    assert trap["expected"].startswith("TRAP") and "-> 0 rules" in trap["expected"]
+    assert next(r for r in view if r["question_id"] == "Q3")["kind"] == "NOT IN KEY"
     for bad in (lambda: ev.h3_table(g, runs, "other"), lambda: ev.h3_table(g, runs[:-1], "k")):
         try:
             bad()

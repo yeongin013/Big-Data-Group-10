@@ -366,6 +366,8 @@ def h3_table(grades, runs, committed_key_sha):
     shas = set(grades.answer_key_sha256)
     if shas != {committed_key_sha}:
         raise ValueError(f"grades use answer key {sorted(shas)}, committed is {committed_key_sha}: grade again")
+    if not grades.agreed.isin([0, 1]).all():
+        raise ValueError(f"{int((~grades.agreed.isin([0, 1])).sum())} rows have no agreed grade (0 or 1): settle them first")
     run_keys = {(r["method"], r["run"], r["question_id"]): r for r in runs if r.get("method") != "ping"}
     for key in zip(grades.method, grades.run, grades.question_id):
         if key not in run_keys:

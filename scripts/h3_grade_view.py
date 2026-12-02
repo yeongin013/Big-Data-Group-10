@@ -6,6 +6,10 @@ Rows are in the same order as the sheet of scripts/h3_grade_sheet.py. Columns: t
 expected rules (the answer-key queries run against the rule tables), the answer, the tool calls
 of that answer, and the verdict of src.answer_check when its CSV is given.
 
+The first two columns are empty and are for the grader: grade (0 or 1 in every row) and hard
+(1 in at least one row of each renamed-product or multi-call question). Each grader fills a
+copy, and scripts/h3_grade_merge.py puts the two copies into the grading sheet.
+
 H3 is graded with the agent at tag agent-v1, and its season_filter differs from the one on main.
 Set H3_AGENT_ROOT to a checkout of that tag so the key queries run with that agent:
 
@@ -19,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-COLUMNS = ["method", "run", "question_id", "kind", "question", "expected", "answer", "tool_calls",
+COLUMNS = ["grade", "hard", "method", "run", "question_id", "kind", "question", "expected", "answer", "tool_calls",
            "check_verdict", "check_unsupported", "error"]
 
 
@@ -62,8 +66,13 @@ def rows(records, questions, key, tools, checks=None):
 
 
 def _read(path):
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        return list(csv.DictReader(f))
+    """CSV rows. UTF-8 first; a file saved by Korean Excel as plain CSV is CP949."""
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            return list(csv.DictReader(f))
+    except UnicodeDecodeError:
+        with open(path, newline="", encoding="cp949") as f:
+            return list(csv.DictReader(f))
 
 
 if __name__ == "__main__":

@@ -179,6 +179,24 @@ def test_h3_table():
     trap = next(r for r in view if r["question_id"] == "Q2")
     assert trap["expected"].startswith("TRAP") and "-> 0 rules" in trap["expected"]
     assert next(r for r in view if r["question_id"] == "Q3")["kind"] == "NOT IN KEY"
+    from scripts import h3_grade_merge  # two filled views -> the sheet; agreed stays empty where the graders differ
+    grade = {c: dict(zip(zip(g.method, g.run, g.question_id), g[c])) for c in ("grader1", "grader2")}
+    filled = [[{**r, "grade": str(grade[c][(r["method"], r["run"], r["question_id"])]), "run": str(r["run"]),
+                "hard": "1" if r["question_id"] in ("Q1", "Q2") and r["run"] == 1 else ""} for r in view]
+              for c in ("grader1", "grader2")]
+    merged, problems, notes = h3_grade_merge.merge(filled[0], filled[1], runs)
+    m = pd.DataFrame(merged)
+    assert not problems and list(m.columns) == ev.H3_GRADE_COLUMNS and any("disagreements: 1 of" in n for n in notes)
+    assert list(m.agreed).count("") == 1 and list(m.hard) == list(sheet.question_id.isin(["Q1", "Q2"]).astype(int))
+    try:
+        ev.h3_table(m, runs, "k")
+        raise AssertionError("an empty agreed cell must fail")
+    except ValueError:
+        pass
+    m["agreed"] = m.agreed.replace("", 1)  # the graders settle the one disagreement as right
+    assert ev.h3_table(m, runs, "k")[1] == v
+    filled[1][0]["grade"] = ""
+    assert h3_grade_merge.merge(filled[0], filled[1], runs)[1] and h3_grade_merge.merge(filled[0][1:], filled[0], runs)[1]
     for bad in (lambda: ev.h3_table(g, runs, "other"), lambda: ev.h3_table(g, runs[:-1], "k")):
         try:
             bad()

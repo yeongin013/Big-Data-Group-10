@@ -9,13 +9,24 @@ data
 
 # Secrets
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
+*.pyc
 .venv
+venv/
+.pytest_cache/
 
-# macOS
+# macOS, Windows
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
 
 # H3 local files (grade_h3.py itself is tracked; it reads/writes outside the repo)
 tests/h3_questions.csv
@@ -23,6 +34,13 @@ tests/h3_answer_key*.csv
 results/h3_*.jsonl
 results/h3_grading.csv
 results/h3_router_grading.csv
+# H3 grading work files hold the questions and the answers. They belong outside the repo.
+h3_runs.jsonl
+h3_grades_blank.csv
+h3_grade_view*.csv
+h3_view_*.csv
+h3_answer_check.csv
+answer_check.csv
 
 # Claude Code local files (worktrees, settings)
 .claude/

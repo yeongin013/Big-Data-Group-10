@@ -40,6 +40,17 @@ The script saves `data/raw/online_retail_II.xlsx` and checks its SHA-256 checksu
 3. **Baseline:** Compare HitRate@5 on held-out items against a popularity baseline (the five most common year-1 products) and against unfiltered pair rules.
 4. **LLM agent:** Build an agent on Upstage Solar with tool calls such as `rules_for(product)`, `top_rules(min_support, min_confidence)`, and `season_filter(period)`. The agent answers questions such as "Which rules have high confidence during the peak season?" and cites the supporting support and confidence values.
 
+## Results
+
+The criteria were fixed before the results were seen (tag `plan-v0.6`). The numbers are from the reference machine and are in `results/`. The report draft is [`reviews/report_draft.md`](reviews/report_draft.md) (Korean).
+
+| Hypothesis | Criterion for "yes" | Result |
+|---|---|---|
+| H1 stability over time | mean D = R_split − R_time½ ≤ 10 percentage points (10 seeds) | **No.** Mean D is 16.2 points (10.8 to 21.4) |
+| H2 better than popularity | lower bound of the customer-level 95% CI ≥ +2 points in all 5 masking seeds | **Yes.** The difference is +4.8 to +5.1 points, and the smallest lower bound is +4.36 points |
+| H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | Not graded yet |
+| H4 (extension) Solar chooses the mining setting | same frequent pairs, and a shorter total time than the rule baseline in at least one condition | **No.** The rule baseline is the fastest in all four conditions |
+
 ## Reproduce
 
 No API key is needed. From a clean checkout:
@@ -73,9 +84,18 @@ python -m tests.test_slide_numbers   # every number in results/slide_numbers.csv
 | T6 | `h3_summary.csv` (built from `agent_runs.jsonl` and `h3_grades.csv`; skipped until both exist) |
 | Agent tables | `rules_y1.csv`, `rules_season.csv` (rebuilt by a full `run_all`) |
 
-The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. They are not frozen yet (the freeze is on 12/3). `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
+The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. They are not frozen yet: the freeze was planned for 12/3 and waits for the H3 grades and the third reproduction rehearsal. `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
 
-**H3 grading sheet (`results/h3_grades.csv`).** One row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. T6 fails if that SHA differs from the one committed in `reviews/h3_questions_sha256.txt`. `scripts/grade_h3.py` grades only the keyword router and writes a different file (`h3_router_grading.csv`, outside the repository by default). `scripts/h3_grade_sheet.py RUNS.jsonl OUT.csv` makes the empty sheet from the stored runs. `scripts/h3_grade_view.py RUNS.jsonl QUESTIONS.csv ANSWER_KEY.csv OUT.csv [ANSWER_CHECK.csv]` makes the view the graders read: one row per answer, in the order of the sheet, with the question, the rules the answer-key queries return, the answer and its tool calls. Set `H3_AGENT_ROOT` to a checkout of `agent-v1` so the key queries run with that agent, and keep the view outside the repository. Each grader fills the `grade` column (and `hard`) in a copy of the view, and `scripts/h3_grade_merge.py GRADER1_VIEW.csv GRADER2_VIEW.csv RUNS.jsonl OUT.csv` builds the sheet from the two copies. It leaves `agreed` empty where the graders differ and lists those rows. T6 fails while an `agreed` cell is empty.
+**H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. The questions, the answer key and every file made from them stay outside the repository. The steps:
+
+1. Run the agent in a checkout of the `agent-v1` tag: `python -m src.agent --eval QUESTIONS.csv --key ANSWER_KEY.csv --out RUNS.jsonl`, then `--router` with the same files. This gives 210 records (30 questions × 2 Solar methods × 3 runs, and 30 router answers).
+2. `python -m src.answer_check RUNS.jsonl --questions QUESTIONS.csv --out ANSWER_CHECK.csv` labels each answer (see "Answer check" below).
+3. `python scripts/h3_grade_view.py RUNS.jsonl QUESTIONS.csv ANSWER_KEY.csv VIEW.csv ANSWER_CHECK.csv` makes the view the graders read: the question, the rules the answer-key queries return, the answer and its tool calls. Set `H3_AGENT_ROOT` to the `agent-v1` checkout so the key queries run with that agent.
+4. Each of the two graders fills `grade` (0 or 1 in every row) and `hard` in a copy of the view, without seeing the other copy.
+5. `python scripts/h3_grade_merge.py GRADER1_VIEW.csv GRADER2_VIEW.csv RUNS.jsonl h3_grades.csv` builds the sheet. It leaves `agreed` empty where the graders differ and lists those rows. The graders settle them and fill `agreed` by hand.
+6. With the runs appended to `results/agent_runs.jsonl` and the sheet at `results/h3_grades.csv`, `python -m src.run_all --only T6` builds `h3_summary.csv`. T6 fails while an `agreed` cell is empty, and when the answer-key SHA differs from the one committed in `reviews/h3_questions_sha256.txt`.
+
+`scripts/h3_grade_sheet.py RUNS.jsonl OUT.csv` makes the same sheet empty, for grading without the view. `scripts/grade_h3.py` grades only the keyword router and writes a different file (`h3_router_grading.csv`, outside the repository by default).
 
 ## Solar agent setup
 
@@ -120,11 +140,26 @@ This is a check, not the H3 grade. The graders still compare answers with the an
 
 The project plan is in [`plan/plan_v0.6.md`](plan/plan_v0.6.md) (Korean). The evaluation criteria were frozen at tag `plan-v0.6` (commit `685efa9`). After the tag, the file changed only to drop rubric-point labels and internal review scores, and to add the agile process section in §6. The criteria in §1 are unchanged (check with `git diff plan-v0.6 HEAD -- plan/plan_v0.6.md`).
 
+## Documents
+
+| File | Content |
+|---|---|
+| [`plan/plan_v0.6.md`](plan/plan_v0.6.md) | The frozen plan. `plan_v0.1.md` to `plan_v0.5.md` are the earlier versions |
+| [`plan/selection_compare.md`](plan/selection_compare.md) | H4 comparison: conditions, columns of `selection_compare.csv`, full result tables |
+| [`plan/solar_mining_tools.md`](plan/solar_mining_tools.md), [`plan/solar_selection_integration.md`](plan/solar_selection_integration.md) | H4 interfaces: `MiningJob` and `MiningSelector` |
+| [`reviews/report_draft.md`](reviews/report_draft.md) | Final report draft with the H4 appendix |
+| [`reviews/h4_progress.md`](reviews/h4_progress.md) | H4 decisions and dated work record |
+| [`reviews/integration_1124.md`](reviews/integration_1124.md) | Merge of the member branches, rebuilt results, second rehearsal, H3 run record |
+| [`reviews/change_requests.md`](reviews/change_requests.md) | Requests to each member and the branch checks (11/14 to 11/25) |
+| [`reviews/merge_review.md`](reviews/merge_review.md), [`reviews/draft1_review.md`](reviews/draft1_review.md) | Earlier reviews (11/11 and 11/5) |
+| [`reviews/h3_questions_sha256.txt`](reviews/h3_questions_sha256.txt), [`reviews/goeun_h3_check.md`](reviews/goeun_h3_check.md), [`reviews/upstage_terms_check.md`](reviews/upstage_terms_check.md) | H3 file hashes, the H3 exposure check, the Upstage terms check |
+| [`AGENTS.md`](AGENTS.md) | Rules for AI coding tools (H3 files must not be read) |
+
 ## Deliverables
 
 - A reproducible pipeline with fixed seeds, runnable from a clean checkout, that covers preprocessing, A-Priori, and PCY
 - A performance comparison of A-Priori and PCY (memory and time)
-- A validated rule set with its out-of-period results
+- A year-1 rule set with the year-2 confidence of each rule (`results/f2_conf_y1_y2.csv`). H1 is "no", so the set is not called validated
 - A Solar-based agent that answers questions about the rules
 - An extension (H4, outside the frozen plan): a job server in which Solar chooses the mining setting (A-Priori, or PCY with one of two bucket counts), and a comparison of three selection strategies. Result (11/28, reference machine, [`results/selection_compare.csv`](results/selection_compare.csv)): the frequent pairs are the same as in the fixed runs in all 60 jobs, and the rule baseline has the shortest total time in all four conditions, so the answer to H4 is "no"
 - A final report and presentation that cover the rubric items: question and scope, method and justification, what the method discards, reproducibility, and delivery

@@ -136,11 +136,11 @@
 
 보완할 점:
 
-- [ ] A. 비교 기준인 "규칙 기반 선택"을 정의한다. 예: 삼각 배열 예상 메모리가 예산 이하면 Apriori, 아니면 PCY 큰 버킷.
-- [ ] B. 큰 입력을 만드는 방법을 정한다(표본 추출, 장바구니 복제, 2년치 전체). 1년 차 집계는 1.5초 안에 끝나서, 지금 규모에서는 Solar 호출 시간이 집계 절감보다 클 가능성이 크다.
-- [ ] C. 시간 전제는 기준 PC 값으로 쓴다. 지지도 1%에서 Windows(PR #1)는 Apriori가 빨랐다. `Hyeonseop` 브랜치의 Mac `results/timings.csv`는 PCY 큰 버킷이 빨랐다(0.288초 대 0.561초). 11/17 측정은 다시 Apriori가 빨랐다.
-- [ ] D. "실제 최대 메모리" 측정 방법을 정한다. `tracemalloc`은 프로세스 전체 메모리가 아니다. `resource`는 Windows에 없으므로, 팀원 Windows 기기에서 재려면 `psutil`이 필요하다. 강제 한도는 OS마다 방법이 달라 문서대로 나중에 따로 검증한다.
-- [ ] E. 범위: 동결된 `plan_v0.6`에 없는 새 연구 질문이다. H1–H3는 그대로 두고, 이 질문은 확장(H4 또는 부록)으로 분리한다. H3 채점에 쓰는 기존 규칙 조회 도구는 남긴다. 12/8까지 약 18일이므로 첫 목표(작업 한 건 끝내기)부터 한다.
+- [x] A. 비교 기준인 "규칙 기반 선택"을 정의한다. 예: 삼각 배열 예상 메모리가 예산 이하면 Apriori, 아니면 PCY 큰 버킷. (11/24 결정 A, `reviews/h4_progress.md`)
+- [x] B. 큰 입력을 만드는 방법을 정한다(표본 추출, 장바구니 복제, 2년치 전체). 1년 차 집계는 1.5초 안에 끝나서, 지금 규모에서는 Solar 호출 시간이 집계 절감보다 클 가능성이 크다. (11/24 결정 B: 2년치 전체)
+- [x] C. 시간 전제는 기준 PC 값으로 쓴다. (11/20 결정) 지지도 1%에서 Windows(PR #1)는 Apriori가 빨랐다. `Hyeonseop` 브랜치의 Mac `results/timings.csv`는 PCY 큰 버킷이 빨랐다(0.288초 대 0.561초). 11/17 측정은 다시 Apriori가 빨랐다.
+- [x] D. "실제 최대 메모리" 측정 방법을 정한다. `tracemalloc`은 프로세스 전체 메모리가 아니다. `resource`는 Windows에 없으므로, 팀원 Windows 기기에서 재려면 `psutil`이 필요하다. 강제 한도는 OS마다 방법이 달라 문서대로 나중에 따로 검증한다. (11/24 결정 D: 기준 PC에서 `resource`로 잰다)
+- [x] E. 범위: (11/20 결정: 확장 H4로 분리) 동결된 `plan_v0.6`에 없는 새 연구 질문이다. H1–H3는 그대로 두고, 이 질문은 확장(H4 또는 부록)으로 분리한다. H3 채점에 쓰는 기존 규칙 조회 도구는 남긴다. 12/8까지 약 18일이므로 첫 목표(작업 한 건 끝내기)부터 한다.
 
 담당별 할 일 (수정안의 분담 기준):
 
@@ -175,7 +175,7 @@
 - [x] 2. 시스템 프롬프트에 "A → B means baskets with A also contain B; there is no order"를 넣는다. 접속 테스트에서 모델이 전건을 "먼저 산 상품"으로 설명했다.
 - [x] 3. `top_rules` 도구 안에서 limit을 1~500으로 제한한다. 지금은 API에서만 막아서, Solar가 도구를 직접 부르면 막히지 않는다.
 - [x] 4. `--eval`은 `--key`를 필수로 받는다. 질문 파일 SHA, 실행 ID, HTTP 재시도를 기록한다 (1차 리뷰 #9).
-- [ ] 5. `--ping` 도움말과 docstring을 실제 동작(`agent_runs.jsonl`, `tool_choice: "auto"`)에 맞춘다. T6과 채점에서는 `method == "ping"`인 행을 건너뛴다.
+- [x] 5. `--ping` 도움말과 docstring을 실제 동작(`agent_runs.jsonl`, `tool_choice: "auto"`)에 맞춘다. T6과 채점에서는 `method == "ping"`인 행을 건너뛴다. (12/3 확인: 도움말과 docstring이 맞고, `evaluate.h3_table`과 채점 시트·보기 스크립트가 ping 행을 건너뛴다)
 - [x] 6. `plan/upstage_terms_check.md`에 11/11 ping 결과를 적고 `reviews/`로 옮긴다. 지금 문서의 "실제 API 접속은 아직 수행하지 않았다"는 같은 브랜치의 ping 기록과 모순된다. (29e3d29: `reviews/upstage_terms_check.md`에 11/11 접속 시험 기록)
 - [x] 7. `src/api.py`
   - POST는 `application/json`만 받는다
@@ -183,7 +183,7 @@
   - `Content-Length`가 잘못되면 500이 아니라 400을 낸다
 - [x] 8. 데모 예시 문장 "What should we bundle for the Christmas season?"을 다른 문장으로 바꾸고 README의 해당 문장도 고친다. 노출된 옛 H3 질문과 글자까지 같다.
 - [x] low. `rules_y1.csv`, `rules_season.csv`를 `run_all`이 만들게 한다 (1차 리뷰 #11).
-- [ ] low. 라우터가 support 숫자를 confidence로 넣는 문제를 고친다. 끝에 공백이 있는 상품명 22개도 매칭되게 한다.
+- [ ] low. 라우터가 support 숫자를 confidence로 넣는 문제를 고친다. 끝에 공백이 있는 상품명 22개도 매칭되게 한다. **하지 않는다.** H3 조건 2는 `agent-v1`의 라우터를 그대로 쓰기로 했다 (11/24, `reviews/integration_1124.md` 5번). 보고서 한계에 적었다.
 - [x] low. 기록하는 모델 ID를 상수가 아니라 응답 값으로 남긴다.
 
 H3 질문과 정답지는 `agent-v1` 태그 전까지 에이전트 담당에게 공개하지 않는다 (계획 §3.4). 위 항목은 1차 리뷰와 병합 검토에서 나온 것이고, 새 질문 세트와는 관계없다.
@@ -193,7 +193,7 @@ H3 질문과 정답지는 `agent-v1` 태그 전까지 에이전트 담당에게 
 판정: 일부만 수정 후 병합.
 
 - [x] 1. `src/evaluate.py:197-198`의 `seed=` 인자를 지워 bootstrap seed를 0으로 되돌린다 (계획 §3.2).
-- [ ] 2. `results/`의 `null_check.csv`, `t5_sensitivity.csv`, `timings.csv`를 `main` 버전으로 되돌린다. 다시 재는 것은 알고리즘 브랜치를 병합한 뒤 기준 PC(최영인의 Mac)에서 한다.
+- [x] 2. `results/`의 `null_check.csv`, `t5_sensitivity.csv`, `timings.csv`를 `main` 버전으로 되돌린다. 다시 재는 것은 알고리즘 브랜치를 병합한 뒤 기준 PC(최영인의 Mac)에서 한다. (병합 뒤 기준 PC 재실행으로 갈음, 11/24 `reviews/integration_1124.md`)
 - [x] 3. H3 파일 5개를 PR에서 뺀다: `tests/h3_questions.csv`, `tests/h3_answer_key.csv`, `results/h3_grading.csv`, `results/h3_router_runs_v2.jsonl`, `scripts/grade_h3.py`. 히스토리는 그대로 둔다. (11/20 요청 11로 대체, 11/23 반영 확인)
 - [x] 4. T5 bootstrap을 100회에서 1,000회로 바꾼다 (계획 §6, 1차 리뷰 #8).
 - [x] 5. `tests/test_evaluate.py`에 `_split` off-by-one, `_ci`, `top5_filter`, `drop_top1pct`, `merge_same_day`, changed 플래그 테스트를 넣는다 (1차 리뷰 #7).
@@ -216,7 +216,7 @@ H3 질문과 정답지는 `agent-v1` 태그 전까지 에이전트 담당에게 
 추가 요청:
 
 - [x] 9. `max_product_support`를 만드는 코드를 커밋한다 (요청 6의 일부). 결과 CSV는 코드와 함께만 바꾼다.
-- [ ] 10. `dcd8756`의 CSV 3개를 `main` 버전으로 되돌린다. 결과는 병합 뒤 기준 PC에서 `run_all`로 다시 만든다.
+- [x] 10. `dcd8756`의 CSV 3개를 `main` 버전으로 되돌린다. 결과는 병합 뒤 기준 PC에서 `run_all`로 다시 만든다. (2와 같이 11/24 재실행으로 갈음)
 
 11/20 추가 요청:
 
@@ -237,4 +237,4 @@ H3 질문과 정답지는 `agent-v1` 태그 전까지 에이전트 담당에게 
 - [x] `goeun` 29e3d29에 `agent-v1` 태그를 단다. (11/24, 푸시함)
 - [x] 수정이 들어오면 세 브랜치를 순서대로 병합하고, 기준 PC에서 `run_all` 전체를 다시 돌려 `results/`를 커밋한다. (11/24, `reviews/integration_1124.md`)
 - [x] 문서에 12주차 리포트를 쓴다 (11/24).
-- [ ] low. 보고서에 계획 수치 정정 주석을 단다: 상품 4,877 → 4,707, 최대 장바구니 1,108 → 1,106. 캐시 이름(`lines_`, 계획은 `baskets_`) 차이도 적는다. 수치 두 개는 `reviews/report_draft.md` 초안에 넣었다. 캐시 이름은 아직이다.
+- [x] low. 보고서에 계획 수치 정정 주석을 단다: 상품 4,877 → 4,707, 최대 장바구니 1,108 → 1,106. 캐시 이름(`lines_`, 계획은 `baskets_`) 차이도 적는다. (`reviews/report_draft.md` 2절 표. 캐시 이름은 12/3에 넣었다)

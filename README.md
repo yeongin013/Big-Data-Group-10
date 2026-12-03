@@ -84,7 +84,7 @@ python -m tests.test_slide_numbers   # every number in results/slide_numbers.csv
 | T6 | `h3_summary.csv` (built from `agent_runs.jsonl` and `h3_grades.csv`; skipped until both exist) |
 | Agent tables | `rules_y1.csv`, `rules_season.csv` (rebuilt by a full `run_all`) |
 
-The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. They are not frozen yet: the freeze was planned for 12/3 and waits for the H3 grades and the third reproduction rehearsal. `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
+The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. They are not frozen yet: the freeze was planned for 12/3 and waits for the H3 grades. The third reproduction rehearsal passed on Windows on 12/3 (issue #9). `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
 
 **H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. The questions, the answer key and every file made from them stay outside the repository. The steps:
 

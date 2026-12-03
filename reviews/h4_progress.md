@@ -131,7 +131,7 @@ Solar가 설정을 골라 작업 한 건을 끝까지 완료한다 (화면에서
 
 - **이현섭이 이슈 #9에 답했다.** PCY 후보 감소율 99.5%는 결과 파일에 열을 더하지 않는다 ("나"). 장표에는 후보 수 두 개(252,748과 1,238)를 쓰고, 약 99.5% 감소는 발표에서 말로 설명한다. 두 수는 `results/slide_numbers.csv`에 이미 있다. `results/pcy_compare.csv`는 그대로 둔다.
 - **정고은이 이슈 #9에 답했다 (12/3 12:27).** Windows 재현 3차 리허설을 마쳤다: `main` e37b58a, Python 3.14.10, 새 clone에서 데이터 다운로드와 `python -m src.run_all`을 끝까지 돌렸다. 테스트 12개 모듈이 통과했고, 결과를 만든 뒤 장표 수치 테스트도 통과했다. 커밋된 결과와 다른 것은 `null_check.csv`의 `sec_one_run`, `t5_sensitivity.csv`의 `seconds`, `timings.csv`의 시간 열과 `processor`, `python`, `tracemalloc_peak_bytes`뿐이다. T6은 `agent_runs.jsonl`과 H3 채점 파일이 없어 건너뛰었고, Solar 호출 실험은 돌리지 않았다.
-- **화면 문구를 고쳤다.** 정고은의 PR #11을 `main`에 넣었다 (7e3f57c). "Solar이 골랐습니다."가 "선택 주체: Solar."로 바뀌었다 (`web/index.html` 한 줄). `slides/demo/`의 화면 캡처 세 장은 이전 문구로 찍은 것이라 다시 찍어야 한다.
+- **화면 문구를 고쳤다.** 정고은의 PR #11을 `main`에 넣었다 (7e3f57c). "Solar이 골랐습니다."가 "선택 주체: Solar."로 바뀌었다 (`web/index.html` 한 줄). `slides/demo/`의 화면 캡처 세 장은 같은 날 다시 찍었다. 기준 PC에 저장된 작업 17, 18, 19를 주소로 열어 찍었고, Solar를 새로 부르지 않았다. 폭 1280px, 높이 2100px이고 작업 번호가 있는 맨 윗줄까지 들어 있다.
 - **유찬의 확인은 11/30에 끝나 있었다.** 이슈 #7에 "4절·5절 확인했습니다. 고칠 곳 없어 보입니다."라고 답했다. `plan/selection_compare.md`는 그대로 둔다. 이 기록의 이전 판은 답이 없다고 적었는데, 틀린 내용이었다.
 - **12/3에 수치를 동결하지 못했다.** 재현 3차 리허설은 끝났고, 남은 조건은 H3 채점이다 (`reviews/integration_1124.md`의 "H3 실행과 채점"). H4 수치(`results/selection_compare.csv`)는 11/28 이후 바뀌지 않았다.
 - 이현섭이 이슈 #10에 후속 제안(Solar 기반 메모리 스케줄링 실험)을 올렸다. 제출분과 별도라고 적혀 있다. 받을지는 정하지 않았다.

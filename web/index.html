@@ -432,7 +432,7 @@ function step(e, chosen) {
     case "fallback": return li("bad", "Solar 선택 실패, 규칙 기반으로 넘어감", esc(e.reason));
     case "mining_failed": return li("bad", `집계 실패: <span class="mono">${esc(e.setting)}</span>`, esc(e.reason));
     case "reselection": return li("warn", "다시 고르기", `<span class="mono">${esc(e.failed_setting)}</span>를 빼고 한 번 더 고릅니다.`);
-    case "selected": return li("done", `설정 확정: <span class="mono">${esc(e.setting)}</span>`, `${esc(SOURCE[e.source] || e.source)}이 골랐습니다.` + (e.selection_seconds != null ? ` Solar 호출에 ${secs(e.selection_seconds)} 걸렸습니다.` : ""));
+    case "selected": return li("done", `설정 확정: <span class="mono">${esc(e.setting)}</span>`, `선택 주체: ${esc(SOURCE[e.source] || e.source)}.` + (e.selection_seconds != null ? ` Solar 호출에 ${secs(e.selection_seconds)} 걸렸습니다.` : ""));
     case "failed": return li("bad", "선택 실패", esc(e.reason));
     default: return li("", esc(e.event || "기록"), `<code>${esc(JSON.stringify(e))}</code>`);
   }

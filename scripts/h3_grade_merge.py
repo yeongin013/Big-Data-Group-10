@@ -3,7 +3,9 @@
     python scripts/h3_grade_merge.py GRADER1_VIEW.csv GRADER2_VIEW.csv RUNS.jsonl OUT.csv
 
 Each view is a copy of the file of scripts/h3_grade_view.py with the grade column filled (0 or 1
-in every row). OUT.csv has the columns of results/h3_grades.csv. agreed is filled where the two
+in every row). A grader may give the grading sheet (scripts/h3_grade_sheet.py) instead: the grade is
+then read from the column of that grader's position (grader1 for the first file, grader2 for the second).
+OUT.csv has the columns of results/h3_grades.csv. agreed is filled where the two
 graders gave the same grade and left empty where they differ: the graders settle those rows and
 fill agreed by hand. A question is hard when grader 1 marked hard in at least one of its rows.
 The script stops without writing when a grade is missing or the two views do not hold the same answers.
@@ -34,7 +36,9 @@ def _key(r):
 
 def merge(view1, view2, records):
     """Returns (sheet rows, problems that stop the merge, notes for the graders)."""
-    g1, g2 = ({_key(r): r for r in v} for v in (view1, view2))
+    # a view has a grade column; a grading sheet holds the grade in grader1 or grader2
+    g1, g2 = ({_key(r): {**r, "grade": r["grade"] if "grade" in r else r[col]} for r in v}
+              for v, col in ((view1, "grader1"), (view2, "grader2")))
     sha = {_key(r): r.get("answer_key_sha256") or "" for r in records if r.get("method") in ("tool", "paste", "router")}
     problems = [f"{name} and the runs do not hold the same answers: {sorted(set(g) ^ set(sha))[:5]}"
                 for name, g in (("grader 1", g1), ("grader 2", g2)) if set(g) != set(sha)]

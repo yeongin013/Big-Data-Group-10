@@ -195,6 +195,9 @@ def test_h3_table():
         pass
     m["agreed"] = m.agreed.replace("", 1)  # the graders settle the one disagreement as right
     assert ev.h3_table(m, runs, "k")[1] == v
+    as_sheet = [{"method": r["method"], "run": r["run"], "question_id": r["question_id"], "hard": r["hard"],
+                 "grader1": r["grade"], "grader2": "", "agreed": ""} for r in filled[0]]  # grader 1 filled the sheet
+    assert h3_grade_merge.merge(as_sheet, filled[1], runs)[0] == merged
     filled[1][0]["grade"] = ""
     assert h3_grade_merge.merge(filled[0], filled[1], runs)[1] and h3_grade_merge.merge(filled[0][1:], filled[0], runs)[1]
     for bad in (lambda: ev.h3_table(g, runs, "other"), lambda: ev.h3_table(g, runs[:-1], "k")):

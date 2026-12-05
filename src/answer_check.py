@@ -111,6 +111,14 @@ def check(answer, outputs, question="", extra=(), whole_table=False):
             "n_rules_from_tools": n_rules, "refused": refused, "n_tool_calls": len(outputs)}
 
 
+def paste_sources():
+    """What the paste-in method reads: (both rule tables, the prompt text with its headings and product names)."""
+    from src import agent  # imported here so check() works without pandas
+    y1, season = agent.tables()
+    # commas become spaces, so the numbers in the CSV lines of the prompt are read one by one
+    return [agent._result(y1), agent._result(season)], (agent.paste_prompt().replace(",", " "),)
+
+
 # ---------- re-check a run log ----------
 
 def rerun_outputs(tool_calls):
@@ -136,15 +144,14 @@ def check_log(path, questions=None):
             if r.get("method") == "ping":
                 continue
             q = (questions or {}).get(r.get("question_id"), "")
+            extra = ()
             if r.get("method") == "paste":  # paste-in Solar reads the whole table, so its source is the table
-                from src import agent
-                y1, season = agent.tables()
-                outs = [agent._result(y1), agent._result(season)]
+                outs, extra = paste_sources()
             elif "tool_trace" in r:
                 outs = [entry["output"] for entry in r["tool_trace"]]
             else:
                 outs = rerun_outputs(r.get("tool_calls", []))
-            res = check(r.get("answer", ""), outs, q, whole_table=r.get("method") == "paste")
+            res = check(r.get("answer", ""), outs, q, extra, whole_table=r.get("method") == "paste")
             rows.append({"method": r.get("method"), "run": r.get("run"), "question_id": r.get("question_id"),
                          **res})
     return rows

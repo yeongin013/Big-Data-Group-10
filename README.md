@@ -47,7 +47,7 @@ The criteria were fixed before the results were seen (tag `plan-v0.6`). The numb
 | Hypothesis | Criterion for "yes" | Result |
 |---|---|---|
 | H1 stability over time | mean D = R_split − R_time½ ≤ 10 percentage points (10 seeds) | **No.** Mean D is 16.2 points (10.8 to 21.4) |
-| H2 better than popularity | lower bound of the customer-level 95% CI ≥ +2 points in all 5 masking seeds | **Yes.** The difference is +4.8 to +5.1 points, and the smallest lower bound is +4.36 points |
+| H2 better than popularity | lower bound of the customer-level 95% CI ≥ +2 points in all 5 masking seeds | **Yes.** The difference is +4.8 to +5.1 points, and the smallest lower bound is +4.36 points. The unfiltered pair rules (B1) score higher than both: 17.3 to 17.6%, against 7.4 to 7.6% for the rules and 2.4 to 2.7% for popularity |
 | H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | **No.** 17 of 30 questions right (56.7%), below 24 of 30. Hard questions: tool 1 of 13, router 0 of 13 |
 | H4 (extension) Solar chooses the mining setting | same frequent pairs, and a shorter total time than the rule baseline in at least one condition | **No.** The rule baseline is the fastest in all four conditions |
 
@@ -64,7 +64,7 @@ python -m src.run_all --only F2                           # one table or figure:
 
 If `python3.14` is not a command on your machine, make the environment with any Python 3.14 (`python -m venv .venv`). On Windows, activate it with `.venv\Scripts\activate`.
 
-After a full run, `git status` shows `results/null_check.csv`, `results/t5_sensitivity.csv` and `results/timings.csv` as changed. Only their run-time columns differ (and the machine columns of `timings.csv` on another machine). Every other result file comes out the same as the committed one.
+After a full run, `git status` shows `results/null_check.csv`, `results/t5_sensitivity.csv` and `results/timings.csv` as changed. Only their run-time columns differ (and the machine columns of `timings.csv` on another machine). Every other result file comes out the same as the committed one. One exception is possible on a slow machine: when one shuffle run of T3 takes more than 10 seconds, the code uses 20 shuffles in place of 100 (plan §3.3), and the null columns of `null_check.csv` then differ.
 
 Run the tests (no pytest needed):
 
@@ -164,5 +164,5 @@ The project plan is in [`plan/plan_v0.6.md`](plan/plan_v0.6.md) (Korean). The ev
 - A performance comparison of A-Priori and PCY (memory and time)
 - A year-1 rule set with the year-2 confidence of each rule (`results/f2_conf_y1_y2.csv`). H1 is "no", so the set is not called validated
 - A Solar-based agent that answers questions about the rules
-- An extension (H4, outside the frozen plan): a job server in which Solar chooses the mining setting (A-Priori, or PCY with one of two bucket counts), and a comparison of three selection strategies. Result (11/28, reference machine, [`results/selection_compare.csv`](results/selection_compare.csv)): the frequent pairs are the same as in the fixed runs in all 60 jobs, and the rule baseline has the shortest total time in all four conditions, so the answer to H4 is "no"
+- An extension (H4, outside the frozen plan): a job server in which Solar chooses the mining setting (A-Priori, or PCY with one of two bucket counts), and a comparison of three selection strategies. Result (11/28, reference machine, [`results/selection_compare.csv`](results/selection_compare.csv)): the frequent pairs are the same as in the fixed runs in all 60 jobs, and the rule baseline has the shortest total time in all four conditions, so the answer to H4 is "no". In the two conditions with support 0.25% only one setting (`pcy_large`) fits the memory budget, so there Solar has nothing to choose and the difference is the selection time alone
 - A final report and presentation that cover the rubric items: question and scope, method and justification, what the method discards, reproducibility, and delivery

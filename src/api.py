@@ -91,13 +91,13 @@ def ask(body):
     except SystemExit as e:  # agent.chat reports API errors with SystemExit
         raise ApiError(502, str(e))
     seconds = round(time.perf_counter() - t0, 2)
+    extra = ()
     if method == "paste":  # the whole table is the source
-        y1, season = agent.tables()
-        outputs = [agent._result(y1), agent._result(season)]
+        outputs, extra = answer_check.paste_sources()
     else:
         outputs = [t["output"] for t in trace]
     return {"question": question, "method": method, "model": None if method == "router" else agent.MODEL,
-            "answer": answer, "tool_calls": trace, "check": answer_check.check(answer, outputs, question, whole_table=method == "paste"),
+            "answer": answer, "tool_calls": trace, "check": answer_check.check(answer, outputs, question, extra, whole_table=method == "paste"),
             "seconds": seconds}
 
 

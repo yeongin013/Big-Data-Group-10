@@ -1,6 +1,9 @@
 # Local notes and weekly report exports (not part of the submission)
 local_docs/
 
+# Presentation files (pptx, video). Submitted apart from the repository.
+presentation/
+
 # Word files (weekly report exports)
 *.docx
 

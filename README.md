@@ -153,7 +153,6 @@ The project plan is in [`plan/plan_v0.6.md`](plan/plan_v0.6.md) (Korean). The ev
 | [`reviews/change_requests.md`](reviews/change_requests.md) | Requests to each member and the branch checks (11/14 to 11/25) |
 | [`reviews/merge_review.md`](reviews/merge_review.md), [`reviews/draft1_review.md`](reviews/draft1_review.md) | Earlier reviews (11/11 and 11/5) |
 | [`reviews/h3_questions_sha256.txt`](reviews/h3_questions_sha256.txt), [`reviews/goeun_h3_check.md`](reviews/goeun_h3_check.md), [`reviews/upstage_terms_check.md`](reviews/upstage_terms_check.md) | H3 file hashes, the H3 exposure check, the Upstage terms check |
-| [`AGENTS.md`](AGENTS.md) | Rules for AI coding tools (H3 files must not be read) |
 
 ## Deliverables
 

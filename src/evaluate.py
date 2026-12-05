@@ -360,7 +360,7 @@ def h3_table(grades, runs, committed_key_sha):
 
     grades: one row per graded answer with H3_GRADE_COLUMNS. method is tool, paste or router;
     hard is 1 for renamed-product and multi-call questions; grader1, grader2 and agreed are 0/1.
-    runs: records of results/agent_runs.jsonl. committed_key_sha: answer-key SHA-256 committed before agent-v1.
+    runs: records of results/agent_runs.jsonl. committed_key_sha: answer-key SHA-256 in reviews/h3_questions_sha256.txt.
     A question is correct when at least 2 of its 3 runs are (the router runs once, so 1 of 1).
     """
     shas = set(grades.answer_key_sha256)

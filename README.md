@@ -48,7 +48,7 @@ The criteria were fixed before the results were seen (tag `plan-v0.6`). The numb
 |---|---|---|
 | H1 stability over time | mean D = R_split − R_time½ ≤ 10 percentage points (10 seeds) | **No.** Mean D is 16.2 points (10.8 to 21.4) |
 | H2 better than popularity | lower bound of the customer-level 95% CI ≥ +2 points in all 5 masking seeds | **Yes.** The difference is +4.8 to +5.1 points, and the smallest lower bound is +4.36 points |
-| H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | Not graded yet |
+| H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | No: 17 of 30 questions right (56.7%), below 24 of 30. Hard questions: tool 1 of 13, router 0 of 13 |
 | H4 (extension) Solar chooses the mining setting | same frequent pairs, and a shorter total time than the rule baseline in at least one condition | **No.** The rule baseline is the fastest in all four conditions |
 
 ## Reproduce
@@ -84,9 +84,9 @@ python -m tests.test_slide_numbers   # every number in results/slide_numbers.csv
 | T6 | `h3_summary.csv` (built from `agent_runs.jsonl` and `h3_grades.csv`; skipped until both exist) |
 | Agent tables | `rules_y1.csv`, `rules_season.csv` (rebuilt by a full `run_all`) |
 
-The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. They are not frozen yet: the freeze was planned for 12/3 and waits for the H3 grades. The third reproduction rehearsal passed on Windows on 12/3 (issue #9). `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
+The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. They are not frozen yet: the freeze was planned for 12/3. The H3 grades and T6 (`h3_grades.csv`, `h3_summary.csv`) were added on 12/5. The third reproduction rehearsal passed on Windows on 12/3 (issue #9). `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
 
-**H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. The questions, the answer key and every file made from them stay outside the repository. The steps:
+**H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. The questions, the answer key and every file made from them stayed outside the repository until the grading ended. The run records (appended to `results/agent_runs.jsonl`), the grades and `h3_summary.csv` were committed on 12/5; the question file and the answer key are not committed yet. The steps:
 
 1. Run the agent in a checkout of the `agent-v1` tag: `python -m src.agent --eval QUESTIONS.csv --key ANSWER_KEY.csv --out RUNS.jsonl`, then `--router` with the same files. This gives 210 records (30 questions × 2 Solar methods × 3 runs, and 30 router answers).
 2. `python -m src.answer_check RUNS.jsonl --questions QUESTIONS.csv --out ANSWER_CHECK.csv` labels each answer (see "Answer check" below).

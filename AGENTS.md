@@ -14,6 +14,7 @@ Team decision 2026-11-20 (`reviews/change_requests.md`). The H3 question set and
 - `reviews/h3_questions_sha256.txt` holds only hashes. Reading it is allowed.
 - `tests/sample_questions.csv` and `tests/sample_answer_key.csv` are samples. Reading them is allowed.
 - If a task needs the content of an H3 file, stop and ask a question author (data or evaluation member).
+- The grading ended on 2026-12-05 and the question file, the answer key, the run records and the grades are now in the repository (plan §3.4). The team has not lifted this rule, so it still applies.
 
 ## Results
 

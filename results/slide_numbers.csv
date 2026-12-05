@@ -1,47 +1,64 @@
 slide,shown,source,row,column,format,note
-,"1,067,371",cleaning_log.csv,step=1 merge sheets,rows,"{:,}",T1 원본 행 수
-,"1,003,213",cleaning_log.csv,step=8 result,rows,"{:,}",T1 정제 후 행 수
-,"39,516",cleaning_log.csv,step=9 baskets (invoices),rows,"{:,}",T1 장바구니 수
-,"4,707",cleaning_log.csv,step=10 distinct product codes,rows,"{:,}",T1 상품 수
-,"19,743",null_check.csv,space=main,n_baskets,"{:,}",1년 차 장바구니 수
-,"17,515",h2.csv,seed=0,n,"{:,}","H2 평가 장바구니 수 (2년 차, 상품 2개 이상)"
-,713,pcy_compare.csv,level=0.01;algorithm=apriori,n_frequent_items,"{:,}",T2 빈발 상품 (support 1%)
-,585,pcy_compare.csv,level=0.01;algorithm=apriori,n_frequent_pairs,"{:,}",T2 빈발 쌍 (support 1%)
-,"252,748",pcy_compare.csv,level=0.01;algorithm=apriori,n_candidates,"{:,}",T2 A-Priori 관측 후보 쌍 (support 1%)
-,"1,238",pcy_compare.csv,level=0.01;n_buckets=1048573.0,n_candidates,"{:,}",T2 PCY 큰 버킷 후보 쌍 (support 1%)
-,"26,111",pcy_compare.csv,level=0.0025;algorithm=apriori,n_frequent_pairs,"{:,}",T2 빈발 쌍 (support 0.25%)
-,103,t5_descriptive.csv,row=3-item sets: frequent triples at support 1%,value,{:.0f},빈발 3개 조합 (support 1%)
-,189,h1_summary.csv,,n_rules_full,"{:,}",1년 차 규칙 수
-,16.2%p,h1_summary.csv,,mean_D,{:.1%}p,H1 평균 D
-,10.8%p,h1_summary.csv,,min_D,{:.1%}p,H1 D 최솟값
-,21.4%p,h1_summary.csv,,max_D,{:.1%}p,H1 D 최댓값
-,83%,h1_summary.csv,,mean_R_split,{:.0%},H1 평균 R_split
-,67%,h1_summary.csv,,mean_R_time_half,{:.0%},H1 평균 R_time½
-,71%,h1_summary.csv,,R_time_full,{:.0%},1년 차 규칙 중 2년 차 유지 (보조)
-,7.5%,h2.csv,,mean(hit_rules),{:.1%},H2 HitRate@5 규칙 (seed 5개 평균)
-,2.6%,h2.csv,,mean(hit_b0),{:.1%},H2 HitRate@5 인기 상품 B0 (seed 5개 평균)
-,17.4%,h2.csv,,mean(hit_b1),{:.1%},H2 HitRate@5 기준 없는 쌍 B1 (seed 5개 평균)
-,+4.8%p,h2.csv,,min(diff),{:+.1%}p,H2 규칙 − B0 최솟값
-,+5.1%p,h2.csv,,max(diff),{:+.1%}p,H2 규칙 − B0 최댓값
-,+4.36%p,t5_sensitivity.csv,row=baseline,min_ci_cust_lo,{:+.2%}p,H2 고객 단위 95% CI 하한의 최솟값
-,100,null_check.csv,space=main,n_seeds,"{:,}",셔플 null 반복 수
-,0%,null_check.csv,space=main,ratio,{:.0%},"추정 우연 규칙 비율, 주 규칙"
-,0.34%,null_check.csv,space=support_0.25,ratio,{:.2%},"추정 우연 규칙 비율, support 0.25%"
-,95%,null_check.csv,space=b1,ratio,{:.0%},"추정 우연 규칙 비율, B1"
-,4.4%,null_check.csv,space=peak,ratio,{:.1%},"추정 우연 규칙 비율, 성수기"
-,22.8%,null_check.csv,space=b1,fisher_pass_share,{:.1%},B1의 Fisher 통과 비율
-,0,t5_sensitivity.csv,changed=True,count(),{:d},T5 판정이 바뀐 줄 수
-,40,selection_compare.csv,source=solar;pairs_ok=True,count(),{:d},H4 Solar 방식 중 빈발 쌍이 고정 방식과 같은 건수 (40건 중)
-,3,selection_compare.csv,source=solar;best_ok=True;support=0.01,count(),{:d},H4 지지도 1%에서 Solar가 가장 빠른 설정을 고른 건수 (20건 중)
-,1.57,selection_compare.csv,condition=B0;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, 규칙 기반"
-,3.60,selection_compare.csv,condition=B0;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, Solar 1회"
-,3.94,selection_compare.csv,condition=B0;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, Solar + 시험 집계"
-,1.57,selection_compare.csv,condition=B1;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, 규칙 기반"
-,2.75,selection_compare.csv,condition=B1;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, Solar 1회"
-,3.92,selection_compare.csv,condition=B1;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, Solar + 시험 집계"
-,2.30,selection_compare.csv,condition=B0.25;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, 규칙 기반"
-,3.37,selection_compare.csv,condition=B0.25;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, Solar 1회"
-,4.05,selection_compare.csv,condition=B0.25;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, Solar + 시험 집계"
-,4.11,selection_compare.csv,condition=B0.25-all;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, 규칙 기반"
-,5.38,selection_compare.csv,condition=B0.25-all;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, Solar 1회"
-,6.26,selection_compare.csv,condition=B0.25-all;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, Solar + 시험 집계"
+3,"1,067,371",cleaning_log.csv,step=1 merge sheets,rows,"{:,}",T1 원본 행 수
+3,"1,003,213",cleaning_log.csv,step=8 result,rows,"{:,}",T1 정제 후 행 수
+3,"39,516",cleaning_log.csv,step=9 baskets (invoices),rows,"{:,}",T1 장바구니 수
+3,"4,707",cleaning_log.csv,step=10 distinct product codes,rows,"{:,}",T1 상품 수
+3,"19,743",null_check.csv,space=main,n_baskets,"{:,}",1년 차 장바구니 수
+7,"17,515",h2.csv,seed=0,n,"{:,}","H2 평가 장바구니 수 (2년 차, 상품 2개 이상)"
+4,713,pcy_compare.csv,level=0.01;algorithm=apriori,n_frequent_items,"{:,}",T2 빈발 상품 (support 1%)
+4,585,pcy_compare.csv,level=0.01;algorithm=apriori,n_frequent_pairs,"{:,}",T2 빈발 쌍 (support 1%)
+4,"252,748",pcy_compare.csv,level=0.01;algorithm=apriori,n_candidates,"{:,}",T2 A-Priori 관측 후보 쌍 (support 1%)
+4,"1,238",pcy_compare.csv,level=0.01;n_buckets=1048573.0,n_candidates,"{:,}",T2 PCY 큰 버킷 후보 쌍 (support 1%)
+4,"26,111",pcy_compare.csv,level=0.0025;algorithm=apriori,n_frequent_pairs,"{:,}",T2 빈발 쌍 (support 0.25%)
+5,103,t5_descriptive.csv,row=3-item sets: frequent triples at support 1%,value,{:.0f},빈발 3개 조합 (support 1%)
+5,189,h1_summary.csv,,n_rules_full,"{:,}",1년 차 규칙 수
+6,16.2%p,h1_summary.csv,,mean_D,{:.1%}p,H1 평균 D
+6,10.8%p,h1_summary.csv,,min_D,{:.1%}p,H1 D 최솟값
+6,21.4%p,h1_summary.csv,,max_D,{:.1%}p,H1 D 최댓값
+6,83%,h1_summary.csv,,mean_R_split,{:.0%},H1 평균 R_split
+6,67%,h1_summary.csv,,mean_R_time_half,{:.0%},H1 평균 R_time½
+6,71%,h1_summary.csv,,R_time_full,{:.0%},1년 차 규칙 중 2년 차 유지 (보조)
+7,7.5%,h2.csv,,mean(hit_rules),{:.1%},H2 HitRate@5 규칙 (seed 5개 평균)
+7,2.6%,h2.csv,,mean(hit_b0),{:.1%},H2 HitRate@5 인기 상품 B0 (seed 5개 평균)
+7,17.4%,h2.csv,,mean(hit_b1),{:.1%},H2 HitRate@5 기준 없는 쌍 B1 (seed 5개 평균)
+7,+4.8%p,h2.csv,,min(diff),{:+.1%}p,H2 규칙 − B0 최솟값
+7,+5.1%p,h2.csv,,max(diff),{:+.1%}p,H2 규칙 − B0 최댓값
+7,+4.36%p,t5_sensitivity.csv,row=baseline,min_ci_cust_lo,{:+.2%}p,H2 고객 단위 95% CI 하한의 최솟값
+5,100,null_check.csv,space=main,n_seeds,"{:,}",셔플 null 반복 수
+5,0%,null_check.csv,space=main,ratio,{:.0%},"추정 우연 규칙 비율, 주 규칙"
+5,0.34%,null_check.csv,space=support_0.25,ratio,{:.2%},"추정 우연 규칙 비율, support 0.25%"
+5,95%,null_check.csv,space=b1,ratio,{:.0%},"추정 우연 규칙 비율, B1"
+5,4.4%,null_check.csv,space=peak,ratio,{:.1%},"추정 우연 규칙 비율, 성수기"
+5,22.8%,null_check.csv,space=b1,fisher_pass_share,{:.1%},B1의 Fisher 통과 비율
+8,0,t5_sensitivity.csv,changed=True,count(),{:d},T5 판정이 바뀐 줄 수
+11,40,selection_compare.csv,source=solar;pairs_ok=True,count(),{:d},H4 Solar 방식 중 빈발 쌍이 고정 방식과 같은 건수 (40건 중)
+11,3,selection_compare.csv,source=solar;best_ok=True;support=0.01,count(),{:d},H4 지지도 1%에서 Solar가 가장 빠른 설정을 고른 건수 (20건 중)
+11,1.57,selection_compare.csv,condition=B0;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, 규칙 기반"
+11,3.60,selection_compare.csv,condition=B0;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, Solar 1회"
+11,3.94,selection_compare.csv,condition=B0;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0, Solar + 시험 집계"
+11,1.57,selection_compare.csv,condition=B1;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, 규칙 기반"
+11,2.75,selection_compare.csv,condition=B1;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, Solar 1회"
+11,3.92,selection_compare.csv,condition=B1;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B1, Solar + 시험 집계"
+11,2.30,selection_compare.csv,condition=B0.25;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, 규칙 기반"
+11,3.37,selection_compare.csv,condition=B0.25;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, Solar 1회"
+11,4.05,selection_compare.csv,condition=B0.25;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25, Solar + 시험 집계"
+11,4.11,selection_compare.csv,condition=B0.25-all;strategy=rules,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, 규칙 기반"
+11,5.38,selection_compare.csv,condition=B0.25-all;strategy=solar_once,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, Solar 1회"
+11,6.26,selection_compare.csv,condition=B0.25-all;strategy=solar_pilot,median(t_total_s),{:.2f},"H4 전체 시간 중앙값(초), B0.25-all, Solar + 시험 집계"
+4,1%,pcy_compare.csv,level=0.01;algorithm=apriori,level,{:.0%},T2 주 기준 support
+4,0.25%,pcy_compare.csv,level=0.0025;algorithm=apriori,level,{:.2%},T2 가장 낮은 support
+10,30,h3_summary.csv,method=tool,n_questions,{:d},H3 문항 수
+10,17,h3_summary.csv,method=tool,n_correct,{:d},H3 도구 Solar 정답 문항
+10,57%,h3_summary.csv,method=tool,accuracy,{:.0%},H3 도구 Solar 정답률
+10,9,h3_summary.csv,method=paste,n_correct,{:d},H3 붙여 넣기 Solar 정답 문항
+10,30%,h3_summary.csv,method=paste,accuracy,{:.0%},H3 붙여 넣기 Solar 정답률
+10,11,h3_summary.csv,method=router,n_correct,{:d},H3 키워드 라우터 정답 문항
+10,37%,h3_summary.csv,method=router,accuracy,{:.0%},H3 키워드 라우터 정답률
+10,13,h3_summary.csv,method=tool,n_hard,{:d},H3 어려운 문항 수
+10,1,h3_summary.csv,method=tool,n_hard_correct,{:d},H3 어려운 문항 중 도구 Solar 정답
+10,1,h3_summary.csv,method=paste,n_hard_correct,{:d},H3 어려운 문항 중 붙여 넣기 Solar 정답
+10,0,h3_summary.csv,method=router,n_hard_correct,{:d},H3 어려운 문항 중 키워드 라우터 정답
+10,13,h3_summary.csv,method=tool,n_grader_disagreements,{:d},"H3 채점자 점수가 갈린 답, 도구 Solar"
+10,6,h3_summary.csv,method=paste,n_grader_disagreements,{:d},"H3 채점자 점수가 갈린 답, 붙여 넣기 Solar"
+10,2,h3_summary.csv,method=router,n_grader_disagreements,{:d},"H3 채점자 점수가 갈린 답, 키워드 라우터"
+11,20,selection_compare.csv,source=solar;support=0.01,count(),{:d},H4 지지도 1%의 Solar 방식 건수

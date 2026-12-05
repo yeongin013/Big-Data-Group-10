@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "results" / "slide_numbers.csv"
 SLIDES = ROOT / "slides" / "slides.md"
 AGG = {"mean": statistics.mean, "median": statistics.median, "min": min, "max": max}
-NUMBER = re.compile(r"\d[\d,.]*\d|\d")
+NUMBER = re.compile(r"(?<![A-Za-z@\d.])(?:\d[\d,.]*\d|\d)")  # H1, T6, B0.25 and HitRate@5 are names, not numbers
 
 
 def read(path):
@@ -73,6 +73,7 @@ def test_unlisted():
     assert unlisted(["규칙의 71%가 유지됐다", "원본 1,067,371행"], shown) == []
     assert unlisted(["규칙의 72%가 유지됐다"], shown) == [(1, "72")]
     assert unlisted(["12/8 발표 [[nocheck]]", "차이는 +4.8%p"], shown) == []
+    assert unlisted(["H2는 예, HitRate@5, T6, B0.25, H10"], shown) == []
 
 
 def test_slides_use_listed_numbers():

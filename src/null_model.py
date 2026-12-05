@@ -28,7 +28,7 @@ def space_baskets(b, space):
 
 
 def count_space(baskets, space):
-    """(number of 'rules', Bonferroni denominator, real rule/pair table with counts) for one space (§3.3 table)."""
+    """(number of 'rules', Bonferroni denominator, real rule/pair table with counts, item counts) for one space (§3.3 table)."""
     n = len(baskets)
     if space == "b1":  # B1 has no confidence criterion: count pairs seen >= 5 times
         r = apriori.run(baskets, 5)

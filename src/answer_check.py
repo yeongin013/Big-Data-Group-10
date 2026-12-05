@@ -20,7 +20,8 @@ from collections import Counter
 RATIO_TOL = 0.005  # plan §3.4: ratios within ±0.005, counts exact
 
 # A number not glued to letters, so stock codes like 85123A and rule IDs like Y001 are skipped.
-NUMBER = re.compile(r"(?<![A-Za-z0-9_.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)(\s*%|\s*퍼센트)?(?![A-Za-z0-9_]|,\d)")
+# A dot before the number blocks it only after a digit ("1.5"), so 2010 in "2009-12..2010-11" is read.
+NUMBER = re.compile(r"(?<![A-Za-z0-9_,])(?<!\d\.)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)(\s*%|\s*퍼센트)?(?![A-Za-z0-9_]|,\d)")
 LIST_MARKER = re.compile(r"^\s*(?:[-*]\s*)?\d+[.)]\s", re.M)  # "1. ", "2) " at line start
 REFUSAL = re.compile(
     r"cannot answer|can't answer|unable to answer|no (?:matching )?rules|not (?:in|available in) the data|"
@@ -73,14 +74,18 @@ def supported(value, is_percent, allowed):
         for a in allowed:
             if f == a:
                 return True
-            # ratios (both sides in [0, 1]) get the ±0.005 tolerance; counts must be exact
-            if 0 <= a <= 1 and 0 <= f <= 1 and abs(f - a) <= RATIO_TOL + 1e-12:
+            # ratios get the ±0.005 tolerance: both sides in [0, 1], or a non-integer source such as a lift.
+            # counts (integer sources above 1) must be exact
+            if ((0 <= a <= 1 and 0 <= f <= 1) or a != int(a)) and abs(f - a) <= RATIO_TOL + 1e-12:
                 return True
     return False
 
 
-def check(answer, outputs, question="", extra=()):
+def check(answer, outputs, question="", extra=(), whole_table=False):
     """Check one answer. outputs: list of tool outputs (dicts) from this answer.
+
+    whole_table: the outputs are the whole rule tables (paste-in method), so the rule count is never 0.
+    A refusal with no numbers is then labelled refusal, not no_numbers.
 
     verdict is one of
       ok          every cited number is backed by a source
@@ -96,7 +101,7 @@ def check(answer, outputs, question="", extra=()):
     refused = bool(REFUSAL.search(answer or ""))
     if bad:
         verdict = "invented"
-    elif n_rules == 0 and not cited:
+    elif (n_rules == 0 or (whole_table and refused)) and not cited:
         verdict = "refusal" if refused else "unclear"
     elif not cited:
         verdict = "no_numbers"
@@ -139,7 +144,7 @@ def check_log(path, questions=None):
                 outs = [entry["output"] for entry in r["tool_trace"]]
             else:
                 outs = rerun_outputs(r.get("tool_calls", []))
-            res = check(r.get("answer", ""), outs, q)
+            res = check(r.get("answer", ""), outs, q, whole_table=r.get("method") == "paste")
             rows.append({"method": r.get("method"), "run": r.get("run"), "question_id": r.get("question_id"),
                          **res})
     return rows

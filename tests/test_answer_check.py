@@ -38,6 +38,10 @@ def test_verdicts():
     assert ac.check("해당 상품은 데이터에 없어 답할 수 없습니다.", [EMPTY])["verdict"] == "refusal"
     assert ac.check("Sure, it goes with mugs.", [EMPTY])["verdict"] == "unclear"
     assert ac.check("support 0.03", [EMPTY])["verdict"] == "invented"  # numbers with no rules behind them
+    assert ac.check("I cannot answer this from the data.", [OUT], whole_table=True)["verdict"] == "refusal"
+    assert ac.check("I cannot answer this from the data.", [OUT])["verdict"] == "no_numbers"
+    assert ac.check("In 2010 the lift was 69.09.", [OUT])["verdict"] == "ok"  # year after "..", rounded lift
+    assert ac.check("lift 69.1", [OUT])["verdict"] == "invented"  # off by more than 0.005
 
 
 def test_question_numbers_allowed():

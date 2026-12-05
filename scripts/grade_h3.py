@@ -5,9 +5,9 @@
 
 Each path comes from the CLI argument first, then the H3_QUESTIONS / H3_ANSWER_KEY / H3_RUNS /
 H3_OUT environment variable, then a default file name under H3_DIR (environment, else the
-folder that contains this repository). Per the 2026-11-20 team decision the questions, answer
-key and grading results stay outside every branch until the agent-v1 tag, so the defaults
-point at that outside folder and writing inside the repo prints a warning.
+folder that contains this repository). The questions, the answer key and the grading results
+stayed outside the repository until the grading ended (2026-12-05), so the defaults point at
+that outside folder. Only records with method "router" are graded.
 
 Router runs to grade are produced the same way, also outside:
 
@@ -57,9 +57,6 @@ def main():
     runs_path = _path(a.runs, "H3_RUNS", "h3_router_runs.jsonl", h3_dir)
     out_path = _path(a.out, "H3_OUT", "h3_router_grading.csv", h3_dir)
 
-    if out_path.resolve().is_relative_to(ROOT.resolve()):
-        print(f"warn: --out {out_path} is inside the repo; grading results stay outside until the agent-v1 tag")
-
     for label, p in (("questions", questions), ("answer key", key_path), ("runs", runs_path)):
         if not p.is_file():
             g.error(f"{label} file not found: {p}")
@@ -75,7 +72,8 @@ def main():
     with runs_path.open(encoding="utf-8") as f:
         for line in f:
             rec = json.loads(line)
-            answers.setdefault(rec["question_id"], []).append(rec)
+            if rec.get("method") == "router":  # the log also holds ping, tool and paste records
+                answers.setdefault(rec["question_id"], []).append(rec)
 
     rows, misses = [], []
     with questions.open(encoding="utf-8", newline="") as f:

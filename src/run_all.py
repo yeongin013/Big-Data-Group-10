@@ -130,10 +130,14 @@ def t6(b):
     if not (runs.exists() and grades.exists()):
         print("T6 skipped: results/agent_runs.jsonl or results/h3_grades.csv not present yet")
         return
+    import hashlib
     import re
     from src import evaluate
     sha_file = (clean.ROOT / "reviews" / "h3_questions_sha256.txt").read_text(encoding="utf-8-sig")
     key_sha = re.search(r"answer_key\.csv\s+SHA-256:\s*([0-9a-f]{64})", sha_file).group(1)
+    key_now = (clean.ROOT / "tests" / "h3_answer_key.csv").read_bytes().replace(b"\r\n", b"\n")  # Windows checkouts
+    if hashlib.sha256(key_now).hexdigest() != key_sha:
+        raise ValueError("tests/h3_answer_key.csv differs from the SHA-256 in reviews/h3_questions_sha256.txt")
     with open(runs, encoding="utf-8") as f:
         records = [json.loads(line) for line in f if line.strip()]
     table, verdict = evaluate.h3_table(pd.read_csv(grades), records, key_sha)

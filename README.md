@@ -13,7 +13,7 @@
 | 2023270643 | 유찬 | 이후 기간의 규칙 검증, 인기 상품 기준선 비교, 실행 시간과 메모리 측정 |
 | 2023271305 | 이현섭 | A-Priori·PCY 구현, 상품 쌍과 삼중항 탐색, 연관규칙 계산과 결과 검증 |
 
-Changes from the role proposal in plan §7: 정고은 and 이현섭 swapped the algorithm and agent roles, run-time and memory measurement moved to evaluation, and the reproduction rehearsals moved to data. The H3 question set is written and graded by the data and evaluation members, and the agent member does not see it before the `agent-v1` tag (plan §3.4).
+Changes from the role proposal in plan §7: 정고은 and 이현섭 swapped the algorithm and agent roles, run-time and memory measurement moved to evaluation, and the reproduction rehearsals moved to data. The H3 question set is written and graded by the data and evaluation members, and the agent member does not see it before the `agent-v1` tag (plan §3.4). This rule was not fully kept: see "H3 grading" below.
 
 ## Problem
 
@@ -35,7 +35,7 @@ The script saves `data/raw/online_retail_II.xlsx` and checks its SHA-256 checksu
 
 ## Method
 
-1. **Frequent itemsets (MMDS Chapter 6):** Implement A-Priori and PCY to find frequent item pairs (triples reported as counts). Derive association rules with support, confidence, and lift. Compare the two algorithms on memory use and run time.
+1. **Frequent itemsets (MMDS Chapter 6):** Implement A-Priori and PCY to find frequent item pairs (for triples, only the number of frequent triples is reported, in `t5_descriptive.csv`). Derive association rules with support, confidence, and lift. Compare the two algorithms on memory use and run time.
 2. **Validation:** Mine rules on an earlier time window and check whether they still hold on a later window (H1). Separately, a shuffle null and Fisher's exact test with a Bonferroni correction estimate how many rules could appear by chance (MMDS §1.2).
 3. **Baseline:** Compare HitRate@5 on held-out items against a popularity baseline (the five most common year-1 products) and against unfiltered pair rules.
 4. **LLM agent:** Build an agent on Upstage Solar with tool calls such as `rules_for(product)`, `top_rules(min_support, min_confidence)`, and `season_filter(period)`. The agent answers questions such as "Which rules have high confidence during the peak season?" and cites the supporting support and confidence values.
@@ -48,7 +48,7 @@ The criteria were fixed before the results were seen (tag `plan-v0.6`). The numb
 |---|---|---|
 | H1 stability over time | mean D = R_split − R_time½ ≤ 10 percentage points (10 seeds) | **No.** Mean D is 16.2 points (10.8 to 21.4) |
 | H2 better than popularity | lower bound of the customer-level 95% CI ≥ +2 points in all 5 masking seeds | **Yes.** The difference is +4.8 to +5.1 points, and the smallest lower bound is +4.36 points |
-| H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | No: 17 of 30 questions right (56.7%), below 24 of 30. Hard questions: tool 1 of 13, router 0 of 13 |
+| H3 tool agent | question accuracy ≥ 80%, and more hard questions right than the keyword router | **No.** 17 of 30 questions right (56.7%), below 24 of 30. Hard questions: tool 1 of 13, router 0 of 13 |
 | H4 (extension) Solar chooses the mining setting | same frequent pairs, and a shorter total time than the rule baseline in at least one condition | **No.** The rule baseline is the fastest in all four conditions |
 
 ## Reproduce
@@ -58,9 +58,13 @@ No API key is needed. From a clean checkout:
 ```bash
 python3.14 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/download_data.py && python -m src.run_all   # T3 (shuffle null) takes about 20 minutes
+python scripts/download_data.py && python -m src.run_all   # about 12 minutes on the reference machine; T3 (shuffle null) is the longest step
 python -m src.run_all --only F2                           # one table or figure: T1 to T6, F1, F2
 ```
+
+If `python3.14` is not a command on your machine, make the environment with any Python 3.14 (`python -m venv .venv`). On Windows, activate it with `.venv\Scripts\activate`.
+
+After a full run, `git status` shows `results/null_check.csv`, `results/t5_sensitivity.csv` and `results/timings.csv` as changed. Only their run-time columns differ (and the machine columns of `timings.csv` on another machine). Every other result file comes out the same as the committed one.
 
 Run the tests (no pytest needed):
 
@@ -81,19 +85,19 @@ python -m tests.test_slide_numbers   # every number in results/slide_numbers.csv
 | T5 | `t5_sensitivity.csv`, `t5_descriptive.csv` |
 | F1 | `f1_monthly_baskets.csv`, `f1_monthly_baskets.png` |
 | F2 | `f2_conf_y1_y2.csv`, `f2_conf_y1_y2.png` |
-| T6 | `h3_summary.csv` (built from `agent_runs.jsonl` and `h3_grades.csv`; skipped until both exist) |
+| T6 | `h3_summary.csv` (built from `agent_runs.jsonl` and `h3_grades.csv`) |
 | Agent tables | `rules_y1.csv`, `rules_season.csv` (rebuilt by a full `run_all`) |
 
 The files in `results/` were rebuilt on the reference machine on 2026-11-24, after all member branches were merged. `selection_compare.csv` is from the H4 run on 2026-11-28, and `slide_numbers.csv` was added on 2026-11-29. The H3 grades and T6 (`h3_grades.csv`, `h3_summary.csv`) were added on 12/5. The numbers are frozen at tag `results-v1` (2026-12-05; the plan date was 12/3). A full `run_all` on the reference machine that day gave the committed files again, apart from the run-time columns. The third reproduction rehearsal passed on Windows on 12/3 (issue #9). `timings.csv` and the `seconds` columns depend on the machine. The merge record and the open points for the report are in [`reviews/integration_1124.md`](reviews/integration_1124.md).
 
-**H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. The questions, the answer key and every file made from them stayed outside the repository until the grading ended. The run records (appended to `results/agent_runs.jsonl`), the grades and `h3_summary.csv` were committed on 12/5. The question file and the answer key (`tests/h3_questions.csv`, `tests/h3_answer_key.csv`) were committed the same day, and their SHA-256 values equal the ones in `reviews/h3_questions_sha256.txt`. The steps:
+**H3 grading (`results/h3_grades.csv`).** The sheet has one row per graded answer, with the columns `method` (`tool`, `paste` or `router`), `run`, `question_id`, `hard` (1 for a renamed-product or multi-call question), `grader1`, `grader2`, `agreed` (0 or 1) and `answer_key_sha256`. From the team decision on 2026-11-20 until the grading ended, the questions, the answer key and every file made from them stayed outside the repository. Before that, the question set was pushed to a public branch twice (11/8 and 11/18). The first set was thrown away. The agent is graded at `agent-v1`, a commit from 11/17, one day before the final set was pushed (see the limits in the report draft). The run records (appended to `results/agent_runs.jsonl`), the grades and `h3_summary.csv` were committed on 12/5. The question file and the answer key (`tests/h3_questions.csv`, `tests/h3_answer_key.csv`) were committed the same day, and their SHA-256 values equal the ones in `reviews/h3_questions_sha256.txt`. The steps:
 
 1. Run the agent in a checkout of the `agent-v1` tag: `python -m src.agent --eval QUESTIONS.csv --key ANSWER_KEY.csv --out RUNS.jsonl`, then `--router` with the same files. This gives 210 records (30 questions × 2 Solar methods × 3 runs, and 30 router answers).
 2. `python -m src.answer_check RUNS.jsonl --questions QUESTIONS.csv --out ANSWER_CHECK.csv` labels each answer (see "Answer check" below).
 3. `python scripts/h3_grade_view.py RUNS.jsonl QUESTIONS.csv ANSWER_KEY.csv VIEW.csv ANSWER_CHECK.csv` makes the view the graders read: the question, the rules the answer-key queries return, the answer and its tool calls. Set `H3_AGENT_ROOT` to the `agent-v1` checkout so the key queries run with that agent.
 4. Each of the two graders fills `grade` (0 or 1 in every row) and `hard` in a copy of the view, without seeing the other copy.
 5. `python scripts/h3_grade_merge.py GRADER1_VIEW.csv GRADER2_VIEW.csv RUNS.jsonl h3_grades.csv` builds the sheet. It leaves `agreed` empty where the graders differ and lists those rows. The graders settle them and fill `agreed` by hand.
-6. With the runs appended to `results/agent_runs.jsonl` and the sheet at `results/h3_grades.csv`, `python -m src.run_all --only T6` builds `h3_summary.csv`. T6 fails while an `agreed` cell is empty, and when the answer-key SHA differs from the one committed in `reviews/h3_questions_sha256.txt`.
+6. With the runs appended to `results/agent_runs.jsonl` and the sheet at `results/h3_grades.csv`, `python -m src.run_all --only T6` builds `h3_summary.csv`. T6 fails while an `agreed` cell is empty, and when the SHA-256 of `tests/h3_answer_key.csv` or the SHA in the grade sheet differs from the one committed in `reviews/h3_questions_sha256.txt`.
 
 `scripts/h3_grade_sheet.py RUNS.jsonl OUT.csv` makes the same sheet empty, for grading without the view. `scripts/grade_h3.py` grades only the keyword router and writes a different file (`h3_router_grading.csv`, outside the repository by default).
 

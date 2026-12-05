@@ -97,7 +97,7 @@ def ask(body):
     else:
         outputs = [t["output"] for t in trace]
     return {"question": question, "method": method, "model": None if method == "router" else agent.MODEL,
-            "answer": answer, "tool_calls": trace, "check": answer_check.check(answer, outputs, question),
+            "answer": answer, "tool_calls": trace, "check": answer_check.check(answer, outputs, question, whole_table=method == "paste"),
             "seconds": seconds}
 
 
